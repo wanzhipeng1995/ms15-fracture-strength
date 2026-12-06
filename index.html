@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>无机材料的断裂强度:理论强度 · Griffith 微裂纹 · 裂纹起源 · 显微结构</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:12.5px;width:100%;margin:6px 0}
+.ctab th,.ctab td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">无机材料物理性能 · 关振铎 第2章 2.1 断裂强度的微裂纹理论 · 2.2.1 本征裂纹的起源 · 2.5 显微结构对断裂强度的影响 · 交互演示</p>
+      <h1>为什么陶瓷的实际强度只有理论值的百分之一:从原子结合力到 Griffith 裂纹</h1>
+      <p class="lede">先从原子间结合力估出<b>理论断裂强度</b>(约 E/10),再看实际材料为何低 1–2 个数量级:<b>Inglis</b> 的椭圆孔应力集中、<b>Orowan</b> 的尖端曲率半径、<b>Griffith</b> 的能量判据,最终得到 σ = √(2Eγ/πc)。然后讨论裂纹从哪里来(气孔、夹杂、热膨胀失配),以及气孔率和晶粒尺寸怎样影响强度。每一步都有可拖动的参数和实时数值,习题 1 也可以一键代入。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本页公式汇总<span>理论强度 · Inglis · Griffith · 气孔与晶粒</span></summary>
+    <div class="tb">
+      <section><h3>理论断裂强度</h3><div class="eq">σ = σth sin(2πx/λ),功 = σthλ/π = 2γ
+胡克区 σth·2πx/λ = Ex/a ⇒ σth = √(Eγ/a) ≈ E/10</div></section>
+      <section><h3>应力集中与 Orowan 临界条件</h3><div class="eq">Inglis:σA = σ(1 + 2c/b) = σ(1 + 2√(c/ρ)),ρ = b²/c
+c ≫ ρ:σA ≈ 2σ√(c/ρ);Orowan 取 ρ ≈ a
+σA = σth ⇒ σc = ½√(Eγ/c)</div></section>
+      <section><h3>Griffith 能量判据</h3><div class="eq">平面应力:We = −πc²σ²/E(应变能降低),Ws = 4cγ
+dWe/(2dc) = dWs/(2dc):πcσ²/E = 2γ
+σc = √(2Eγ/(πc));平面应变 σc = √(2Eγ/[π(1−ν²)c])
+延性材料:γ → γ + γp(塑性功)</div></section>
+      <section><h3>本征裂纹</h3><div class="eq">夹杂内应力 P = ΔαΔT / [(1+νm)/(2Em) + (1−2νp)/Ep]
+基体中 σr = P(R/r)³,σθ = −P(R/r)³/2
+αp > αm:σr > 0 剥落成气孔;αp < αm:σθ > 0 径向裂纹</div></section>
+      <section><h3>显微结构</h3><div class="eq">气孔率:σ = σ0 exp(−nP),n = 4–7(MoSi₂ 约 3.5)
+晶粒尺寸:σ = σ0 + K d^(−1/2);裂纹受晶粒所限 c ≈ d ⇒ σ ∝ d^(−1/2)</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '瞬时断裂': '在较快速率持续增大的应力下发生的断裂。',
+  '延迟断裂': '缓慢增大的外力、恒定外力经一段时间或交变荷载一段时间后发生的断裂,有时称疲劳断裂。',
+  '断裂强度': '评价材料断裂行为的最主要参数,断裂时的应力。',
+  '理论断裂强度': '固体断裂强度在理论上可能达到的最高值,也叫理论结合强度;必须克服原子间结合力。',
+  '表面能': 'γ,产生单位面积新表面所需的能量,断裂时产生两个新表面,需 2γ。',
+  '断裂表面能': '实际断裂中单位面积裂纹表面消耗的能量,比自由表面能大(还包括塑性形变、声、热等消耗)。',
+  '应力集中': '孔洞、裂纹端部的局部应力远大于外加应力的现象;程度取决于长度和端部曲率半径,与孔洞形状无关。',
+  '曲率半径': 'ρ,椭圆孔长轴端部处的曲率半径 ρ = b²/c;裂纹越尖(ρ 越小)应力集中越强。',
+  'Griffith 微裂纹理论': '1920 年提出:材料中总有细小裂纹,弹性应变能的降低大于形成两个新表面所需表面能时裂纹扩展,导致断裂。',
+  '平面应力': '薄板情形(厚度方向无应力):σc = √(2Eγ/πc)。',
+  '平面应变': '厚板情形(厚度方向应变为零):σc = √(2Eγ/[π(1−ν²)c])。',
+  '应变能释放率': '裂纹扩展单位长度(单位厚度)时弹性应变能的降低,与表面能增加比较决定能否扩展。',
+  '塑性功': 'γp,扩展单位面积裂纹所需的塑性变形功,延性材料中 γp ≈ 10³γ,控制断裂过程。',
+  '尺寸效应': '大试件含危险裂纹的机会多,强度偏低;弯曲试件强度高于拉伸,因为只有一小部分截面受最大拉应力。',
+  '晶须': '近乎无缺陷的细长单晶,强度可接近理论值(如 Al₂O₃ 晶须 15.2 GPa ≈ E/33)。',
+  '本征裂纹': '材料制作过程引入的缺陷:气孔、夹杂、分层、各向异性热膨胀和相变引起的内部裂纹、异常长大晶粒;机加工引入的表面损伤原则上也属此类。',
+  '非本征裂纹': '运输、装配、使用中由外力和环境作用产生的缺陷:与微颗粒碰撞形成的表面裂纹,相变、蠕变、热冲击、腐蚀、氧化造成的缺陷。',
+  '三交晶界': '三个晶粒的交汇处;气孔处于三交晶界时,应力集中可克服晶界结合力使晶界松动,相当于气孔边缘附着一条尖锐裂纹。',
+  '夹杂': '粉体制备、成型、烧结污染引入的异物;与基体热膨胀、弹性失配会在界面产生残余内应力。',
+  '残余内应力': '夹杂物/基体界面因热膨胀系数和弹性模量失配,在冷却后产生的内应力 P。',
+  '径向裂纹': '夹杂收缩比基体小(αp < αm)时,基体周向受拉,在夹杂周围诱发的辐射状裂纹。',
+  '晶粒尺寸': '多晶材料显微结构的重要特征参数;晶粒越小强度越高。',
+  '气孔率': '材料中气孔所占体积分数 P。',
+  '纳米晶陶瓷': '晶粒达到纳米级的陶瓷:纳米晶 Si₃N₄ 弯曲强度 1500 MPa,纳米晶四方 ZrO₂ 达 2200 MPa。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, Eg: 75, gm: 1.75, aA: 1.6, bb: 0.3, cc: 5, ct: 1, sg: 150, Ep: 300, ga: 1.5, ps: 0, gp: 1000, lcm: 1, ap: 8, dT: 1000, Rr: 2, Pp: 0.1, nn: 7, dg: 5, s0: 100, KK: 400 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = v => (+v).toFixed(1), f2 = v => (+v).toFixed(2), f3 = v => (+v).toFixed(3);
+const g0 = document.createElement('canvas').getContext('2d');
+function alpha(col, a) { g0.fillStyle = col; const c = g0.fillStyle; if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return c.replace(/rgba?\(([^)]*)\)/, (m, s) => `rgba(${s.split(',').slice(0, 3).join(',')},${a})`); }
+function dot(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function ln(g, x1, y1, x2, y2, col, lw = 1.5, dash = []) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function poly(g, pts, col, lw = 1.5, close = false, fill = null, dash = []) { if (!pts.length) return; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (col) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.stroke(); g.setLineDash([]); } }
+const fmtS = v => v >= 1e9 ? (v / 1e9).toFixed(1) + ' GPa' : (v / 1e6).toFixed(0) + ' MPa';
+const sth = () => Math.sqrt(P.Eg * 1e9 * P.gm / (P.aA * 1e-10));
+const STEPS = [];
+
+/* ===================== ① 理论断裂强度 ===================== */
+STEPS.push({ tab: ['① 理论断裂强度', 'Orowan 正弦曲线 · σth = √(Eγ/a)'], aT: '原子间约束力随原子间距的变化(图 2.1):用正弦曲线近似', aS: '阴影面积 = 外力作的功 = σthλ/π,它必须 ≥ 两个新表面的表面能 2γ;虚线 = 平衡位置的胡克直线', bT: '理论强度 σth 与实测强度', bS: '对数坐标;晶须能接近理论值,块体差 1–2 个数量级',
+  ctl: [['Eg', '弹性模量 E / GPa', 20, 500, 5, v => v], ['gm', '表面能 γ / (J/m²)', 0.2, 5, 0.05, f2], ['aA', '原子间距 a / Å', 1, 5, 0.1, f1]],
+  btn: [['习题 1:熔融石英', () => { Object.assign(P, { Eg: 75, gm: 1.75, aA: 1.6 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const s = sth(), lam = 2 * PI * P.gm / s;
+    return `<h3>① 固体的${T('理论断裂强度')}(2.1.1)</h3>
+<p>材料要断裂,必须克服原子间结合力。理论上知道结合力曲线的精确形式就能算出理论强度,但各材料不同、计算复杂。Orowan 提出用正弦曲线近似原子间约束力随间距 x 的变化:</p>
+<div class="eq">σ = σth sin(2πx/λ)  (2.1)   λ 为正弦波长(只算到半个周期 x = λ/2)</div>
+<p><b>外力所作的功</b>(把曲线看成受力变形曲线,从 0 拉到 λ/2 把两层原子拉开):</p>
+<div class="eq">W = ∫₀^{λ/2} σth sin(2πx/λ) dx = σth λ/π  (2.2)</div>
+<p>断裂产生两个新表面,功至少要等于 2${T('表面能')} γ:σthλ/π = 2γ ⇒ λ = 2πγ/σth。再看平衡位置附近:x 很小时 sin(2πx/λ) ≈ 2πx/λ,而应力–应变服从胡克定律 σ = Ex/a(a = 原子平衡间距 ≈ 晶格常数):</p>
+<div class="eq">σth·2πx/λ = Ex/a ⇒ σth = Eλ/(2πa) = E·(2πγ/σth)/(2πa)
+⇒ <b>σth = √(Eγ/a)</b>  (2.6)</div>
+<p>E 和 γ 大、晶格常数 a 小的固体理论强度高。一般材料 γ 大致是 E·a 的 1/100,所以 <b>σth ≈ E/10</b>(式 2.7;更精确的计算表明稍偏高)。</p>
+<div class="eq">当前:σth = √(${P.Eg} GPa × ${f2(P.gm)} J/m² ÷ ${f1(P.aA)} Å) = ${(s / 1e9).toFixed(2)} GPa = E/${f1(P.Eg * 1e9 / s)};正弦半波长 λ/2 = ${(lam / 2 * 1e10 / 1).toFixed(0)} Å(量级 = 原子间距)</div>
+<p><b>习题 1(熔融石英)</b>:E = 75 GPa,γ = 1.75 J/m²,a = 1.6 Å → σth = √(75×10⁹ × 1.75 / 1.6×10⁻¹⁰) ≈ 28.6 GPa ≈ E/2.6。</p>
+<h3>实际材料多低?</h3>
+<p>只有极细的纤维和${T('晶须')}强度能接近理论值:熔融石英纤维 24.1 GPa(≈ E/4),SiC 晶须 6.47 GPa(≈ E/23),Al₂O₃ 晶须 15.2 GPa(≈ E/33)。尺寸较大的材料实际强度比理论值低得多,同样条件制成的试件强度值也有波动,且一般试件越大强度越低。这些现象要靠 Griffith 微裂纹来解释。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, s = sth(), lam = 2 * PI * P.gm / s, Ea = P.Eg * 1e9 / (P.aA * 1e-10), ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: 1.15, xl: '位移 x / (λ/2)', yl: 'σ / σth' });
+    const n = 120; g.fillStyle = alpha(C.accent, 0.18); g.beginPath(); g.moveTo(ax.X(0), ax.Y(0)); for (let i = 0; i <= n; i++) g.lineTo(ax.X(i / n), ax.Y(Math.sin(PI * i / n))); g.lineTo(ax.X(1), ax.Y(0)); g.fill();
+    curve(g, x => Math.sin(PI * x), 0, 1, ax.X, ax.Y, C.accent, 2.8); const hs = Ea * (lam / 2) / s; ln(g, ax.X(0), ax.Y(0), ax.X(1.15 / hs), ax.Y(1.15), C.c2, 1.6, [5, 4]);
+    txt(g, '胡克直线 σ = Ex/a', ax.X(0.06), ax.Y(0.95), C.c2, 12, 'left', 'middle', 700); txt(g, 'σ = σth sin(2πx/λ)', ax.X(0.5), ax.Y(1.06), C.accent, 13, 'center', 'middle', 700);
+    txt(g, '面积 = σthλ/π = 2γ', ax.X(0.5), ax.Y(0.45), C.ink, 14, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, s = sth(), E = P.Eg * 1e9, rows = [['E/10 估计', E / 10, C.c2], ['当前 σth', s, C.accent], ['SiO₂ 纤维', 24.1e9, C.c3], ['Al₂O₃ 晶须', 15.2e9, C.c3], ['SiC 晶须', 6.47e9, C.c3], ['块体陶瓷(~)', 3e8, C.gap], ['烧结陶瓷(~)', 1e8, C.gap]];
+    const ax = axes(g, W, H, { x0: 0, x1: rows.length, y0: 7, y1: 11, xl: '', yl: 'lg σ / Pa' }); rows.forEach(([n, v, col], i) => { const x = ax.X(i + 0.5), y = Math.log10(v); g.fillStyle = alpha(col, 0.75); g.fillRect(x - 15, ax.Y(y), 30, ax.Y(7) - ax.Y(y)); txt(g, fmtS(v), x, ax.Y(y) - 8, C.ink, 11, 'center', 'bottom', 700); txt(g, n, x, H - 8, C.ink, 10.5, 'center', 'bottom', 600); }); }
+});
+
+/* ===================== ② Inglis 应力集中 ===================== */
+STEPS.push({ tab: ['② Inglis 椭圆孔', '应力集中 σA = σ(1 + 2c/b)'], aT: '无限大平板中的椭圆孔,受垂直于长轴的均匀拉应力(图 2.2)', aS: '孔端部曲率半径 ρ = b²/c;颜色越红,孔端应力越高', bT: '应力集中系数 σA/σ', bS: '左:随 c/b(同一 c 变细);右:随 ρ(尖端越尖越大)',
+  enter() { P.cc = 5; P.bb = 0.3; syncCtl(); },
+  ctl: [['cc', '长半轴 c / μm', 1, 20, 0.5, v => v], ['bb', '短半轴 b / μm', 0.02, 5, 0.02, f2]],
+  lesson() { const c = P.cc, b = Math.min(P.bb, P.cc), rho = b * b / c, K = 1 + 2 * c / b, K2 = 1 + 2 * Math.sqrt(c / rho);
+    return `<h3>② Inglis 的椭圆孔(2.1.2)</h3>
+<p>Griffith 之前,Inglis 研究了带一个椭圆孔的无限大平板的应力集中。由弹性力学,孔长轴端部处的应力:</p>
+<div class="eq">σA = σ(1 + 2c/b) = σ(1 + 2√(c/ρ))  (2.8)
+c = 长半轴(孔长 2c),b = 短半轴,ρ = b²/c = 端部${T('曲率半径')}</div>
+<p>(第二个等号:2c/b = 2√(c²/b²) = 2√(c/ρ),因为 ρ = b²/c ⇒ b² = ρc。)两个端部的应力远大于外加应力 σ,这就是${T('应力集中')}。关键:<b>取决于孔的长度和端部曲率半径,与孔洞形状无关</b>——一个大而薄的平板上,不管穿透孔是椭圆还是菱形,只要孔长 2c 和端部 ρ 不变,孔端应力就不会有很大改变。</p>
+<div class="eq">当前 c = ${f1(c)} μm,b = ${f2(b)} μm:ρ = ${(rho * 1000).toFixed(1)} nm,σA/σ = ${f1(K)}
+圆孔(b = c):σA/σ = 3;细长孔(b → 0):σA/σ → ∞</div>
+<p>实际材料中裂纹尺寸远大于端部曲率半径(c ≫ ρ),可略去括号中的 1:σA ≈ 2σ√(c/ρ)(式 2.9)。拖动 b 把椭圆压扁,看应力集中系数怎样飙升。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, c = P.cc, b = Math.min(P.bb, P.cc), s = Math.min(W * 0.45 / 20, H * 0.4 / 5) * 1.2, cx = W / 2, cy = H / 2, K = 1 + 2 * c / b, hot = clamp(Math.log10(K) / 2.5, 0, 1);
+    g.fillStyle = alpha(C.c2, 0.06); g.fillRect(20, 20, W - 40, H - 40); for (let i = 0; i < 7; i++) { const x = 60 + (W - 120) * i / 6; arrow(g, x, 18, x, 56, C.accent, 2); arrow(g, x, H - 18, x, H - 56, C.accent, 2); }
+    g.beginPath(); g.ellipse(cx, cy, c * s, b * s, 0, 0, TAU); g.fillStyle = C.bg || '#fff'; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke();
+    [-1, 1].forEach(sd => { const grd = g.createRadialGradient(cx + sd * c * s, cy, 0, cx + sd * c * s, cy, 40 + 30 * hot); grd.addColorStop(0, `rgba(224,49,49,${0.15 + 0.7 * hot})`); grd.addColorStop(1, 'rgba(224,49,49,0)'); g.fillStyle = grd; g.beginPath(); g.arc(cx + sd * c * s, cy, 70, 0, TAU); g.fill(); });
+    txt(g, `2c = ${2 * c} μm`, cx, cy - b * s - 14, C.ink, 12); ln(g, cx - c * s, cy + b * s + 14, cx + c * s, cy + b * s + 14, C.muted, 1); txt(g, `σA = ${f1(K)} σ`, cx + c * s + 8, cy - 14, C.gap, 14, 'left', 'middle', 700); txt(g, `σ`, 30, 38, C.accent, 14, 'left', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W * 0.5, c = P.cc, b = Math.min(P.bb, P.cc);
+    g.save(); let ax = axes(g, hw, H, { x0: 1, x1: 100, y0: 0, y1: 100, xl: 'c/b', yl: 'σA/σ', L: 40 }); curve(g, r => 1 + 2 * r, 1, 100, ax.X, ax.Y, C.accent, 2.4); dot(g, ax.X(clamp(c / b, 1, 100)), ax.Y(Math.min(100, 1 + 2 * c / b)), 6, C.gap); g.restore();
+    g.save(); g.translate(hw, 0); ax = axes(g, W - hw, H, { x0: 0.001, x1: 1, y0: 0, y1: 100, xl: 'ρ/c', yl: 'σA/σ', L: 40 }); curve(g, r => 1 + 2 / Math.sqrt(r), 0.001, 1, ax.X, ax.Y, C.c2, 2.4); const rr = b * b / (c * c); dot(g, ax.X(clamp(rr, 0.001, 1)), ax.Y(Math.min(100, 1 + 2 / Math.sqrt(rr))), 6, C.gap); txt(g, '1 + 2√(c/ρ)', ax.X(0.5), ax.Y(30), C.c2, 12, 'center', 'middle', 700); g.restore(); }
+});
+
+/* ===================== ③ Orowan:ρ ≈ a ===================== */
+STEPS.push({ tab: ['③ Orowan 临界条件', 'ρ ≈ a → σc = ½√(Eγ/c)'], aT: '裂纹端部曲率半径取原子间距 → 裂纹端部应力达到理论强度时扩展', aS: '黑线 = 理论强度 σth;红线 = 裂纹端部应力 σA = 2σ√(c/a) 随外加应力的增长', bT: '裂纹端部应力放大倍数 2√(c/a)', bS: '裂纹长度 c 从 10 nm 到 100 μm(a = 2 Å)',
+  enter() { P.cc = 1; syncCtl(); },
+  ctl: [['cc', '裂纹半长 c / μm', 0.01, 50, 0.01, f2], ['Eg', '弹性模量 E / GPa', 20, 500, 5, v => v], ['gm', '表面能 γ / (J/m²)', 0.2, 5, 0.05, f2], ['aA', '原子间距 a / Å', 1, 5, 0.1, f1]],
+  lesson() { const a = P.aA * 1e-10, c = P.cc * 1e-6, E = P.Eg * 1e9, s = sth(), sc = 0.5 * Math.sqrt(E * P.gm / c), K = 2 * Math.sqrt(c / a);
+    return `<h3>③ Orowan:裂纹尖端曲率半径 ρ ≈ a(2.1.2)</h3>
+<p>Orowan 注意到实际裂纹端部的曲率半径 ρ 很小,可近似等于原子间距 a(图 2.3,尖端是一个原子尺度的“缺口”)。代入式 (2.9):</p>
+<div class="eq">σA ≈ 2σ√(c/ρ) → 2σ√(c/a)  (2.10)</div>
+<p>当 σA 数值上等于理论断裂强度 σth 时,裂纹端部的原子键被拉开,裂纹扩展;扩展使 c 增大 → σA 更大 → 恶性循环 → <b>瞬时断裂</b>。临界条件 σA = σth:</p>
+<div class="eq">2σc√(c/a) = √(Eγ/a) ⇒ <b>σc = ½√(Eγ/c)</b>  (2.11–2.12)</div>
+<p>这个外加应力就是材料的实际断裂强度。可见:同一个材料,裂纹越长强度越低,<b>σc ∝ c^(−1/2)</b>。</p>
+<div class="eq">当前 c = ${f2(P.cc)} μm,a = ${f1(P.aA)} Å:放大倍数 2√(c/a) = ${K.toFixed(0)}
+σth = ${(s / 1e9).toFixed(2)} GPa,σc = ${(sc / 1e6).toFixed(0)} MPa(= σth/${(s / sc).toFixed(0)})</div>
+<p>注意:这一推导直接套用了 Inglis 的椭圆孔结果(2.8),而实际裂纹端部的应力状态比椭圆孔复杂得多——所以 Griffith 改从<b>能量</b>角度研究裂纹扩展条件,见下一步。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, a = P.aA * 1e-10, c = P.cc * 1e-6, E = P.Eg * 1e9, s = sth(), sc = 0.5 * Math.sqrt(E * P.gm / c), K = 2 * Math.sqrt(c / a), smax = Math.max(s, sc * 1.1) / 1e6, ax = axes(g, W, H, { x0: 0, x1: smax, y0: 0, y1: s / 1e6 * 1.25, xl: '外加应力 σ / MPa', yl: '端部应力 σA / MPa' });
+    curve(g, x => K * x, 0, smax, ax.X, ax.Y, C.accent, 2.6); ln(g, ax.X(0), ax.Y(s / 1e6), ax.X(smax), ax.Y(s / 1e6), C.ink, 2, [6, 4]); txt(g, `σth = ${(s / 1e9).toFixed(1)} GPa`, ax.X(smax) - 6, ax.Y(s / 1e6) - 10, C.ink, 12, 'right', 'middle', 700);
+    ln(g, ax.X(sc / 1e6), ax.Y(0), ax.X(sc / 1e6), ax.Y(s / 1e6), C.gap, 1.6, [4, 3]); dot(g, ax.X(sc / 1e6), ax.Y(s / 1e6), 6, C.gap); txt(g, `σc = ${(sc / 1e6).toFixed(0)} MPa:裂纹开始扩展`, ax.X(sc / 1e6) + 8, ax.Y(s / 1e6 * 0.5), C.gap, 13, 'left', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, a = P.aA * 1e-10, ax = axes(g, W, H, { x0: -2, x1: 2, y0: 0, y1: 4, xl: 'lg c / μm', yl: 'lg[2√(c/a)]' });
+    curve(g, x => Math.log10(2 * Math.sqrt(10 ** x * 1e-6 / a)), -2, 2, ax.X, ax.Y, C.c2, 2.6); const c = P.cc; dot(g, ax.X(Math.log10(c)), ax.Y(Math.log10(2 * Math.sqrt(c * 1e-6 / a))), 6, C.gap); txt(g, `×${(2 * Math.sqrt(c * 1e-6 / a)).toFixed(0)}`, ax.X(Math.log10(c)) + 10, ax.Y(Math.log10(2 * Math.sqrt(c * 1e-6 / a))) - 10, C.gap, 13, 'left', 'middle', 700); }
+});
+
+/* ===================== ④ Griffith 能量判据 ===================== */
+function gEn(c, s, E, gm, nu) { const k = 1 - nu * nu; return { We: -Math.PI * c * c * s * s * k / E, Ws: 4 * c * gm }; }
+STEPS.push({ tab: ['④ Griffith 能量判据', '应变能降低 vs 表面能增加'], aT: '裂纹长度 2c 的能量平衡:应变能降低 We 与表面能增加 Ws', aS: '红 = 表面能 Ws = 4cγ(线性);蓝 = −应变能降低 ∝ −c²;黑 = 总能量,最高点 c = c临界', bT: '板中的裂纹(图 2.4):将两端固定拉长 Δl,割出长 2c 的裂纹', bS: '裂纹引入使两端受力降低 ΔF,储存的应变能降低',
+  enter() { P.cc = 5; syncCtl(); },
+  ctl: [['sg', '外加应力 σ / MPa', 20, 600, 5, v => v], ['Ep', '弹性模量 E / GPa', 50, 500, 5, v => v], ['ga', '断裂表面能 γ / (J/m²)', 0.5, 20, 0.1, f1], ['ps', '受力状态', 0, 1, 1, v => v ? '平面应变(厚板,ν = 0.25)' : '平面应力(薄板)'], ['cc', '现有裂纹半长 c / μm', 0.2, 60, 0.1, f1]],
+  lesson() { const E = P.Ep * 1e9, nu = P.ps ? 0.25 : 0, k = 1 - nu * nu, s = P.sg * 1e6, cc = 2 * E * P.ga / (Math.PI * k * s * s), sc = Math.sqrt(2 * E * P.ga / (Math.PI * k * P.cc * 1e-6));
+    return `<h3>④ Griffith 的能量判据(2.1.2)</h3>
+<p>${T('Griffith 微裂纹理论')}:材料内部储存的弹性应变能的降低大于开裂形成两个新表面所需的表面能时,裂纹扩展;反之不扩展。</p>
+<div class="chain"><div><b>弹性应变能</b>:单位厚度薄板拉长 Δl,两端固定,受力 F,储能 W_el = ½FΔl。割出长 2c 的裂纹后,两端力降 ΔF,储能 W_el2 = ½(F − ΔF)Δl,应变能降低 W_e = ½ΔFΔl。由弹性理论(平面应力):</div>
+<div><div class="eq">W_e = π c² σ² / E  (2.13)   平面应变:W_e = π(1−ν²)c²σ²/E  (2.14)</div></div>
+<div><b>表面能</b>:裂纹两个新表面(长 2c,厚度 1)需 W_s = 4cγ  (2.15),γ 为单位面积${T('断裂表面能')}。</div></div>
+<p>裂纹再扩展 2dc:单位面积释放的${T('应变能释放率')} dW_e/(2dc) = πcσ²/E,形成新表面需 dW_s/(2dc) = 2γ。比较:</p>
+<div class="chain"><div>dW_e/dc &lt; dW_s/dc:稳态,裂纹<b>不扩展</b>(释放的能量不够造表面)。</div><div>相等:临界状态。</div><div>dW_e/dc &gt; dW_s/dc:失稳,裂纹<b>迅速扩展</b>。</div></div>
+<div class="eq">πcσ²/E = 2γ ⇒ <b>σc = √(2Eγ/(πc))</b>  (2.19 平面应力)
+平面应变:σc = √(2Eγ/[π(1−ν²)c])  (2.20)</div>
+<p>从总能量 W(c) = 4cγ − πc²σ²/E 也看得出:dW/dc = 4γ − 2πcσ²/E = 0 → c临界 = 2Eγ/(πσ²),这是 W 的<b>极大值</b>:c &lt; c临界时裂纹长大要增加能量(不自发),c &gt; c临界时长大使能量下降(自发、不可逆)。</p>
+<div class="eq">当前 σ = ${P.sg} MPa:c临界 = ${(cc * 1e6).toFixed(2)} μm;现有 c = ${f1(P.cc)} μm → ${P.cc < cc * 1e6 ? '<b>稳定,不扩展</b>' : '<b>失稳,断裂!</b>'}
+该裂纹对应的断裂强度 σc = ${(sc / 1e6).toFixed(0)} MPa</div>
+<p>式 (2.12) 与 (2.19) 基本一致,只是系数略有差别;与 (2.6) 也相似,只是 a 换成裂纹半长 c。所以如果能控制裂纹尺寸与原子间距同一数量级,强度就能达到理论值——实际很难,但式 (2.19) 指明了制备高强材料的方向:<b>E 和 γ 要大,裂纹尺寸 c 要小</b>。试样几何形状和受力方式变化时,这一关系会有所不同。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, E = P.Ep * 1e9, nu = P.ps ? 0.25 : 0, s = P.sg * 1e6, gm = P.ga, k = 1 - nu * nu, cc = 2 * E * gm / (Math.PI * k * s * s) * 1e6, cmax = Math.max(cc * 2.2, P.cc * 1.3, 3), w = c => { const q = gEn(c * 1e-6, s, E, gm, nu); return q.We + q.Ws; };
+    const Wm = w(cc) * 1e3, ax = axes(g, W, H, { x0: 0, x1: cmax, y0: -Wm * 1.2, y1: Wm * 1.5, xl: '裂纹半长 c / μm', yl: '能量 / (mJ/m)' });
+    ln(g, ax.X(0), ax.Y(0), ax.X(cmax), ax.Y(0), C.line, 1); curve(g, c => gEn(c * 1e-6, s, E, gm, nu).Ws * 1e3, 0, cmax, ax.X, ax.Y, C.gap, 2, [5, 4]); curve(g, c => gEn(c * 1e-6, s, E, gm, nu).We * 1e3, 0, cmax, ax.X, ax.Y, C.c2, 2, [5, 4]); curve(g, c => w(c) * 1e3, 0, cmax, ax.X, ax.Y, C.ink, 3);
+    ln(g, ax.X(cc), ax.Y(-Wm * 1.2), ax.X(cc), ax.Y(Wm * 1.5), C.muted, 1, [3, 3]); dot(g, ax.X(cc), ax.Y(Wm), 6, C.gap); txt(g, `c临界 = ${f2(cc)} μm`, ax.X(cc) + 8, ax.Y(Wm) - 12, C.gap, 13, 'left', 'middle', 700);
+    const cx = clamp(P.cc, 0, cmax), grow = P.cc > cc; dot(g, ax.X(cx), ax.Y(w(cx) * 1e3), 6, grow ? C.gap : C.accent); arrow(g, ax.X(cx), ax.Y(w(cx) * 1e3) - 18, ax.X(cx) + (grow ? 40 : -40), ax.Y(w(cx) * 1e3) - 18 + (grow ? 14 : -14) * 0, grow ? C.gap : C.accent, 2.2); txt(g, grow ? '长大 → 能量下降,失稳' : '愈合方向,稳定', ax.X(cx), ax.Y(w(cx) * 1e3) - 30, grow ? C.gap : C.accent, 12, 'center', 'middle', 700);
+    txt(g, '表面能 4cγ', ax.X(cmax) - 6, ax.Y(gEn(cmax * 0.98 * 1e-6, s, E, gm, nu).Ws * 1e3) - 10, C.gap, 12, 'right'); txt(g, '−πc²σ²/E', ax.X(cmax) - 6, ax.Y(gEn(cmax * 0.98 * 1e-6, s, E, gm, nu).We * 1e3) + 12, C.c2, 12, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, x0 = 60, x1 = W - 60, y0 = H * 0.15, y1 = H * 0.85, c = P.cc, cs = Math.min((x1 - x0) / 2 * 0.9, c / 60 * (x1 - x0) / 2 * 0.9 + 6), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, E = P.Ep * 1e9, s = P.sg * 1e6, nu = P.ps ? 0.25 : 0, ccr = 2 * E * P.ga / (Math.PI * (1 - nu * nu) * s * s) * 1e6, grow = P.cc > ccr;
+    g.fillStyle = alpha(C.c2, 0.08); g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = C.ink; g.lineWidth = 1.8; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    for (let i = 0; i < 5; i++) { const x = x0 + 20 + (x1 - x0 - 40) * i / 4; arrow(g, x, y0 - 4, x, y0 - 26, C.accent, 2); arrow(g, x, y1 + 4, x, y1 + 26, C.accent, 2); }
+    const sl = 4 + 6 * Math.min(1, s / 600e6); g.fillStyle = C.bg || '#fff'; g.beginPath(); g.moveTo(cx - cs, cy); g.quadraticCurveTo(cx, cy - sl * (cs / 40 + 0.4), cx + cs, cy); g.quadraticCurveTo(cx, cy + sl * (cs / 40 + 0.4), cx - cs, cy); g.fill(); g.strokeStyle = grow ? C.gap : C.ink; g.lineWidth = 2; g.stroke();
+    txt(g, `2c = ${2 * c} μm`, cx, cy + 40, C.ink, 12); txt(g, grow ? 'c > c临界:裂纹扩展' : 'c < c临界:稳定', cx, y0 + 18, grow ? C.gap : C.accent, 14, 'center', 'middle', 700); }
+});
+
+/* ===================== ⑤ 强度–裂纹尺寸 ===================== */
+STEPS.push({ tab: ['⑤ 强度与裂纹尺寸', '陶瓷 vs 金属 · 实验现象'], aT: '断裂强度随裂纹尺寸:σc ∝ c^(−1/2)(对数坐标,斜率 −1/2)', aS: '蓝 = 陶瓷;橙 = 延性金属(γ → γ + γp);点 = 当前裂纹尺寸', bT: 'Griffith 理论能解释的实验现象', bS: '对数坐标',
+  enter() { P.cc = 5; syncCtl(); },
+  ctl: [['cc', '裂纹半长 c / μm', 0.1, 10000, 0.1, v => v >= 1000 ? (v / 1000).toFixed(1) + ' mm' : f1(v) + ' μm'], ['Ep', '弹性模量 E / GPa', 50, 500, 5, v => v], ['ga', '陶瓷 γ / (J/m²)', 0.5, 20, 0.1, f1], ['gp', '金属 γp/γ', 1, 3000, 10, v => '×' + v]],
+  btn: [['例:陶瓷 E = 300 GPa,γ = 1.5,2c = 10 μm', () => { Object.assign(P, { Ep: 300, ga: 1.5, cc: 5, gp: 1000 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const E = P.Ep * 1e9, c = P.cc * 1e-6, sc = Math.sqrt(2 * E * P.ga / (Math.PI * c)), gm = P.ga * (1 + P.gp), sm = Math.sqrt(2 * E * gm / (Math.PI * c)), cm = 2 * E * gm / (Math.PI * sc * sc);
+    return `<h3>⑤ Griffith 公式的应用(2.1.2)</h3>
+<p>Griffith 为解释自己的理论用玻璃做的试验:刚拉制的玻璃试样弯曲强度 6 GPa,同样的玻璃在空气中放置几小时降到 0.4 GPa——大气腐蚀和灰尘颗粒接触在表面形成了裂纹。温水溶去氯化钠表面缺陷,强度由 5 MPa 升到 1.6 GPa。石英玻璃纤维:12 cm 长 275 MPa,0.6 cm 长 760 MPa——试件越长,含危险裂纹的机会越多,这就是${T('尺寸效应')};弯曲试件强度比拉伸试件高,因为横截面上只有一小部分受最大拉应力。</p>
+<h3>延性材料与塑性功</h3>
+<p>Griffith 理论用于玻璃等脆性材料很成功,用于金属和非晶聚合物时,实验 σc 比 (2.19) 大得多。Orowan 指出延性材料受力时塑性形变要消耗大量能量,可在方程中加入扩展单位面积裂纹所需的${T('塑性功')} γp:</p>
+<div class="eq">σc = √(2E(γ + γp)/(πc))  (2.21)   γp ≫ γ(高强金属 γp ~ 10³γ,普通强度钢 10⁴–10⁶γ)</div>
+<div class="eq">当前:陶瓷 σc = ${(sc / 1e6).toFixed(0)} MPa(E = ${P.Ep} GPa,γ = ${f1(P.ga)},c = ${P.cc >= 1000 ? (P.cc / 1000).toFixed(1) + ' mm' : f1(P.cc) + ' μm'});
+金属(γ + γp = ${(gm).toFixed(0)} J/m²)σc = ${(sm / 1e6).toFixed(0)} MPa
+金属在同样 ${(sc / 1e6).toFixed(0)} MPa 下的临界裂纹半长 = ${cm >= 1e-3 ? (cm * 1e3).toFixed(1) + ' mm' : (cm * 1e6).toFixed(0) + ' μm'}</div>
+<p>书中例:E = 300 GPa、γ = 1.5 J/m² 的陶瓷,2c = 10 μm 的裂纹给出 σ ≈ 240 MPa;E 同样 300 GPa、γp ~ 10³γ 的高强钢在同样 240 MPa 下的临界裂纹长度可达毫米级,比陶瓷大了约三个数量级。<b>陶瓷存在微观尺寸裂纹就会在低于理论强度的应力下断裂,金属则要有宏观尺寸裂纹才会在低应力下断裂</b>——塑性是阻止裂纹扩展的重要因素。</p>
+<p>实验还表明断裂表面能 γ 比自由表面能大,因为应变能除了形成新表面,还有一部分消耗在塑性形变、声能、热能上;多晶陶瓷裂纹路径不规则,阻力较大,测得的 γ 一般比单晶大。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, E = P.Ep * 1e9, ax = axes(g, W, H, { x0: -1, x1: 4, y0: 6, y1: 10, xl: 'lg c / μm', yl: 'lg σc / Pa' }), f = (gm) => x => Math.log10(Math.sqrt(2 * E * gm / (PI * 10 ** x * 1e-6)));
+    curve(g, f(P.ga), -1, 4, ax.X, ax.Y, C.c2, 2.8); curve(g, f(P.ga * (1 + P.gp)), -1, 4, ax.X, ax.Y, C.accent, 2.8); txt(g, '陶瓷', ax.X(3.9), ax.Y(f(P.ga)(3.9)) + 14, C.c2, 13, 'right', 'middle', 700); txt(g, '金属(含塑性功)', ax.X(3.9), ax.Y(f(P.ga * (1 + P.gp))(3.9)) - 12, C.accent, 13, 'right', 'middle', 700);
+    const x = Math.log10(P.cc); dot(g, ax.X(x), ax.Y(f(P.ga)(x)), 6, C.gap); dot(g, ax.X(x), ax.Y(f(P.ga * (1 + P.gp))(x)), 6, C.gap); ln(g, ax.X(x), ax.Y(6), ax.X(x), ax.Y(10), C.muted, 1, [3, 3]); ln(g, ax.X(-1), ax.Y(10 - 0), ax.X(-1), ax.Y(10), C.muted, 0);
+    ln(g, ax.X(-1), ax.Y(Math.log10(0.1 * E)), ax.X(4), ax.Y(Math.log10(0.1 * E)), C.muted, 1.2, [6, 3]); txt(g, 'σth ≈ E/10', ax.X(4), ax.Y(Math.log10(0.1 * E)) - 8, C.muted, 11, 'right'); txt(g, '斜率 −1/2', ax.X(1), ax.Y(f(P.ga)(1)) - 18, C.ink, 12); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, rows = [['新拉制玻璃', 6000], ['放置数小时', 400], ['NaCl 含缺陷', 5], ['NaCl 溶去表面', 1600], ['石英丝 12 cm', 275], ['石英丝 0.6 cm', 760]], ax = axes(g, W, H, { x0: 0, x1: rows.length, y0: 0, y1: 4, xl: '', yl: 'lg σ / MPa' });
+    rows.forEach(([n, v], i) => { const x = ax.X(i + 0.5), y = Math.log10(v), col = i % 2 ? C.gap : C.c2; g.fillStyle = alpha(col, 0.75); g.fillRect(x - 18, ax.Y(y), 36, ax.Y(0) - ax.Y(y)); txt(g, v + (v >= 1000 ? '' : '') + ' MPa', x, ax.Y(y) - 8, C.ink, 11, 'center', 'bottom', 700); txt(g, n, x, H - 6, C.ink, 10.5, 'center', 'bottom', 600); }); }
+});
+
+/* ===================== ⑥ 本征裂纹:气孔与夹杂 ===================== */
+function selsing() { const Em = 300e9, Ep = 400e9, nm = 0.25, np = 0.25, da = P.ap * 1e-6 * 0 + (P.ap - 8) * 1e-6 * 0 + 0, A = (P.ap) * 1e-6; return { P: A * P.dT / ((1 + nm) / (2 * Em) + (1 - 2 * np) / Ep) }; }
+STEPS.push({ tab: ['⑥ 裂纹的起源', '气孔 · 夹杂 · 热膨胀失配'], aT: '球形夹杂物周围基体中的残余应力与开裂', aS: '纵轴方向 Δα = αp − αm:正 → 夹杂冷却时收缩更多(剥落成气孔);负 → 基体周向受拉(径向裂纹)', bT: '基体中的应力随距夹杂中心距离 r 的衰减', bS: 'σr = P(R/r)³,σθ = −P(R/r)³/2;高度局部化',
+  ctl: [['ap', 'Δα = αp − αm / (10⁻⁶ K⁻¹)', -8, 8, 0.2, f1], ['dT', '冷却温差 ΔT / K', 200, 1500, 20, v => v + ' K'], ['Rr', '夹杂半径 R / μm', 0.5, 20, 0.5, f1]],
+  lesson() { const Em = 300e9, Ep = 400e9, nu = 0.25, Pi = P.ap * 1e-6 * P.dT / ((1 + nu) / (2 * Em) + (1 - 2 * nu) / Ep);
+    return `<h3>⑥ 无机材料中本征裂纹的起源(2.2.1)</h3>
+<p>微裂纹分${T('本征裂纹')}(制作过程引入:气孔、夹杂、分层、烧结时各向异性热膨胀和相变产生的内部裂纹、异常长大晶粒,机加工表面损伤)与${T('非本征裂纹')}(运输、装配、使用中外力和环境作用产生)。</p>
+<h3>气孔</h3>
+<p>烧结致密化不完全,几乎所有无机材料都有气孔。气孔多是封闭的,尺寸小,近似为无限大弹性体中的椭球形孔洞,而且 R/r ~ 1(近似球形),由式 (2.9),应力集中效应并不显著(球形孔 σA = 3σ),一般<b>不能单独当作裂纹</b>。但如果气孔处于${T('三交晶界')}:晶界结合力比晶粒内部原子面之间弱得多,孔端应力集中可克服晶界结合力使晶界松动,相当于气孔边缘附着了一条尖锐裂纹,该局部区域成为最薄弱处。<b>对策</b>:尽量减小晶粒尺寸,减小气孔尺寸,保证气孔呈球形。</p>
+<h3>夹杂(热膨胀与弹性失配)</h3>
+<p>${T('夹杂')}来自粉体制备和成型(要净化环境、精选球磨介质、提高原料纯度),烧结炉膛污染是次要因素;人为加入的第二相粒子、纤维、晶须有益,不算夹杂。球形夹杂在无限大基体中,冷却时因 Δα = αp − αm 和弹性失配,界面承受${T('残余内应力')}(Selsing 解):</p>
+<div class="eq">P = Δα·ΔT / [(1 + νm)/(2Em) + (1 − 2νp)/Ep]  (2.22)
+基体中 σr = P(R/r)³,σθ = −P(R/r)³/2  (2.23)</div>
+<div class="eq">当前(Em = 300、Ep = 400 GPa,ν = 0.25):P = ${(Pi / 1e6).toFixed(0)} MPa;界面处 σr = ${(Pi / 1e6).toFixed(0)},σθ = ${(-Pi / 2e6).toFixed(0)} MPa</div>
+<div class="chain"><div><b>αp < αm(P < 0)</b>:基体收缩比夹杂剧烈,基体周向受拉(σθ > 0),夹杂超过临界尺寸时在边界处诱发<b>${T('径向裂纹')}</b>,强度急剧降低。陶瓷热膨胀系数一般较低,这种情况不多见。</div>
+<div><b>αp > αm(P > 0)</b>:夹杂收缩更多,径向受拉(σr > 0),足够大时夹杂从基体<b>剥落</b>,形成类似气孔的缺陷;更常见的是不足以剥落,界面附近出现微裂纹。夹杂的断裂韧性高于基体 → 微裂纹出现在基体内;低于基体 → 出现在夹杂内部。</div>
+<div>残余内应力高度局部化(∝ r⁻³),随离界面距离增大迅速减小。即使制备时没开裂,工作时它还会对外加应力起补充作用而诱发裂纹。</div></div>
+<p>其他起源:非立方晶相的热膨胀及弹性各向异性(主要在晶界、三交晶界);成型中有机增塑剂挥发留下的均匀气孔,干压压力不均造成裂缝分层;异常长大的晶粒造成局部应力集中。总之,<b>除精心制作的纤维或晶须外,没有任何一种无机材料中不存在这类微裂纹</b>。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, Em = 300e9, Ep = 400e9, nu = 0.25, Pi = P.ap * 1e-6 * P.dT / ((1 + nu) / (2 * Em) + (1 - 2 * nu) / Ep), R = clamp(P.Rr * 5 + 20, 24, 70), cx = W / 2, cy = H / 2, lv = clamp(Math.abs(Pi) / 6e8, 0, 1);
+    g.fillStyle = alpha(C.c2, 0.1); g.fillRect(20, 20, W - 40, H - 40); const gap = Pi > 0 ? lv * 10 : 0; g.fillStyle = alpha(C.accent, 0.55); g.beginPath(); g.arc(cx, cy, R - gap * 0.5, 0, TAU); g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke();
+    if (Pi > 0 && lv > 0.1) { g.strokeStyle = C.gap; g.lineWidth = 2 + gap * 0.3; g.beginPath(); g.arc(cx, cy, R + 1, 0, TAU); g.stroke(); txt(g, 'αp > αm:界面剥落,成为类似气孔的缺陷', cx, 38, C.gap, 13, 'center', 'middle', 700); }
+    else if (Pi < 0) { const nC = 8, cl = R * (0.3 + 1.6 * lv * (P.Rr / 5 + 0.5)); for (let i = 0; i < nC; i++) { const a = TAU * (i + 0.3) / nC; ln(g, cx + Math.cos(a) * R, cy + Math.sin(a) * R, cx + Math.cos(a) * (R + cl), cy + Math.sin(a) * (R + cl), lv > 0.25 ? C.gap : C.muted, 2.4); } txt(g, lv > 0.25 ? 'αp < αm:基体周向受拉,径向裂纹' : '应力还不够,尚未开裂', cx, 38, lv > 0.25 ? C.gap : C.muted, 13, 'center', 'middle', 700); }
+    else txt(g, 'Δα = 0:无热失配内应力', cx, 38, C.muted, 13);
+    txt(g, `P = ${(Pi / 1e6).toFixed(0)} MPa`, cx, H - 28, C.ink, 14, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, Em = 300e9, Ep = 400e9, nu = 0.25, Pi = P.ap * 1e-6 * P.dT / ((1 + nu) / (2 * Em) + (1 - 2 * nu) / Ep) / 1e6, m = Math.max(50, Math.abs(Pi)), ax = axes(g, W, H, { x0: 1, x1: 5, y0: -m * 0.7, y1: m * 1.1, xl: 'r / R', yl: '应力 / MPa' });
+    ln(g, ax.X(1), ax.Y(0), ax.X(5), ax.Y(0), C.line, 1); curve(g, x => Pi / x ** 3, 1, 5, ax.X, ax.Y, C.accent, 2.6); curve(g, x => -Pi / 2 / x ** 3, 1, 5, ax.X, ax.Y, C.c2, 2.6); txt(g, 'σr', ax.X(1.1), ax.Y(Pi) + (Pi > 0 ? -12 : 12), C.accent, 13, 'left', 'middle', 700); txt(g, 'σθ', ax.X(1.1), ax.Y(-Pi / 2) + (Pi > 0 ? 12 : -12), C.c2, 13, 'left', 'middle', 700); txt(g, `r = 2R 处只剩 ${((1 / 8) * 100).toFixed(1)}%`, ax.X(4.9), ax.Y(0) - 14, C.muted, 12, 'right'); }
+});
+
+/* ===================== ⑦ 气孔率的影响 ===================== */
+STEPS.push({ tab: ['⑦ 气孔率的影响', 'σ = σ0 exp(−nP)'], aT: '强度随气孔率:经验式 σ = σ0 exp(−nP)(图 2.16,MoSi₂ 发热体 n ≈ 3.5)', aS: '蓝实线 = 当前 n;虚线 = 由 E(P) 与 γ(P) 估计;点 = 书中 σ0 = 420 MPa 的曲线', bT: '气孔位置:晶界上(成为裂纹源)与晶粒内部(可能有益)', bS: '',
+  enter() { P.s0 = 420; P.nn = 3.5; syncCtl(); },
+  ctl: [['Pp', '气孔率 P', 0, 0.3, 0.005, v => (v * 100).toFixed(1) + '%'], ['nn', '常数 n', 2, 8, 0.1, f1], ['s0', '无气孔强度 σ0 / MPa', 100, 800, 10, v => v]],
+  lesson() { const f = Math.exp(-P.nn * P.Pp); return `<h3>⑦ 气孔率对断裂强度的影响(2.5.1)</h3>
+<p>描述陶瓷显微结构的两个重要参数是${T('气孔率')}和晶粒尺寸。由 σc = √(2Eγ/πc):</p>
+<div class="chain"><div>大多数无机材料 E 随气孔率增大而降低(第 1 页:E = E₀(1 − 1.9P + 0.9P²));</div><div>${T('断裂表面能')}(新形成单位面积断裂表面耗能)也随气孔率增大而减小;</div><div>气孔本身作为缺陷可成为最危险裂纹。</div></div>
+<p>所以强度总体随气孔率增大而降低,经验方程(式 2.40):</p>
+<div class="eq">σ = σ₀ exp(−nP)  (2.40)   n = 4–7(常数),σ₀ = 无气孔时的强度</div>
+<p>由此:<b>气孔率 10% 时强度降至无气孔时的约 50%</b>(n = 7:e^{−0.7} = 0.50),而 10% 的气孔率在一般无机材料中很常见。图 2.16:MoSi₂ 发热体材料的实验数据与式 (2.40) 吻合很好,回归得 n ≈ 3.5。</p>
+<div class="eq">当前 P = ${(P.Pp * 100).toFixed(1)}%,n = ${f1(P.nn)}:σ/σ₀ = ${f3(f)},σ = ${(P.s0 * f).toFixed(0)} MPa</div>
+<p>但是:气孔多存在于晶界上,往往成为裂纹源;而存在于<b>晶粒内部、互不连通的封闭小气孔</b>,特别是微小均匀分散时,也可能使强度提高。在高应力梯度下(如热震应力),气孔能容纳变形、阻止裂纹扩展。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 0.3, y0: 0, y1: 820, xl: '气孔率 P', yl: '断裂强度 σ / MPa' });
+    curve(g, p => 420 * Math.exp(-3.5 * p), 0, 0.3, ax.X, ax.Y, alpha(C.muted, 0.8), 1.6, [4, 3]); curve(g, p => P.s0 * Math.exp(-P.nn * p), 0, 0.3, ax.X, ax.Y, C.accent, 2.8);
+    curve(g, p => P.s0 * Math.sqrt(Math.max(0, (1 - 1.9 * p + 0.9 * p * p) * (1 - p))), 0, 0.3, ax.X, ax.Y, C.c2, 2, [6, 3]); txt(g, '√(E(P)γ(P)) 的趋势(c 不变)', ax.X(0.29), ax.Y(P.s0 * Math.sqrt(Math.max(0, (1 - 1.9 * 0.29 + 0.9 * 0.29 ** 2) * 0.71))) - 10, C.c2, 11.5, 'right', 'middle', 700);
+    const p = P.Pp; dot(g, ax.X(p), ax.Y(P.s0 * Math.exp(-P.nn * p)), 6, C.gap); ln(g, ax.X(0.1), ax.Y(0), ax.X(0.1), ax.Y(P.s0 * Math.exp(-P.nn * 0.1)), C.muted, 1, [3, 3]); txt(g, `P = 10%:×${f2(Math.exp(-P.nn * 0.1))}`, ax.X(0.1) + 6, ax.Y(P.s0 * Math.exp(-P.nn * 0.1)) - 10, C.muted, 12, 'left', 'middle', 700); txt(g, '灰虚线:MoSi₂(σ0 = 420,n = 3.5)', ax.X(0.29), ax.Y(70), C.muted, 11, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W / 2, rr = Math.min(hw * 0.17, H * 0.2), pts = [[0.35, 0.3], [0.65, 0.25], [0.5, 0.65]];
+    [[hw * 0.5, '气孔在三交晶界:成为裂纹源', C.gap, true], [hw * 1.5, '晶粒内部的小封闭气孔:可能有益', C.c2, false]].forEach(([cx, n, col, bd]) => { txt(g, n, cx, 16, col, 12.5, 'center', 'middle', 700); const cy = H * 0.5;
+      [[-1, -0.7], [1, -0.7], [0, 1]].forEach(([i, j]) => { g.fillStyle = alpha(C.c2, 0.22); g.beginPath(); g.ellipse(cx + i * rr * 1.0, cy + j * rr * 0.9, rr * 1.1, rr * 0.95, 0, 0, TAU); g.fill(); g.strokeStyle = C.c2; g.lineWidth = 1.4; g.stroke(); });
+      if (bd) { dot(g, cx, cy + rr * 0.05, 11, C.bg || '#fff'); g.strokeStyle = C.ink; g.lineWidth = 1.8; g.beginPath(); g.arc(cx, cy + rr * 0.05, 11, 0, TAU); g.stroke(); [[1, 0.1], [-1, 0.5], [0.1, -1]].forEach(([dx, dy], q) => { const L = 26 + 8 * Math.sin(P.t * 3 + q); ln(g, cx + dx * 11, cy + dy * 11, cx + dx * (11 + L), cy + dy * (11 + L), C.gap, 2.4); }); }
+      else { [[-0.6, -0.5], [0.7, -0.9], [0, 1.2]].forEach(([dx, dy]) => { dot(g, cx + dx * rr * 0.7, cy + dy * rr * 0.5, 5, C.bg || '#fff'); g.strokeStyle = C.ink; g.lineWidth = 1.4; g.beginPath(); g.arc(cx + dx * rr * 0.7, cy + dy * rr * 0.5, 5, 0, TAU); g.stroke(); }); } }); }
+});
+
+/* ===================== ⑧ 晶粒尺寸 ===================== */
+STEPS.push({ tab: ['⑧ 晶粒尺寸的影响', 'σ = σ0 + K d^(−1/2)'], aT: '强度随晶粒尺寸(对数坐标)', aS: '晶粒越小强度越高;微晶、纳米晶是无机材料发展的重要方向', bT: '强度对 d^(−1/2) 作图是一条直线(式 2.41)', bS: '直线斜率 = K,截距 = σ0',
+  enter() { P.s0 = 100; syncCtl(); },
+  ctl: [['dg', '晶粒尺寸 d / μm', 0.02, 50, 0.01, v => v < 1 ? (v * 1000).toFixed(0) + ' nm' : f1(v) + ' μm'], ['s0', '常数 σ0 / MPa', 0, 400, 10, v => v], ['KK', '常数 K / (MPa·μm^½)', 50, 1500, 10, v => v]],
+  lesson() { const s = P.s0 + P.KK / Math.sqrt(P.dg); return `<h3>⑧ 晶粒尺寸对断裂强度的影响(2.5.2)</h3>
+<p>多晶材料大量实验证明:<b>晶粒尺寸越小,强度越高</b>,所以微晶材料成为无机材料发展的重要方向。已研制出许多晶粒小于 1 μm、气孔率接近 0 的高强高致密材料;晶粒已可达亚微米甚至纳米级,强度大幅提高:纳米晶 Si₃N₄ 弯曲强度 1500 MPa,纳米晶四方 ZrO₂ 多晶 2200 MPa。</p>
+<div class="eq">σf = σ0 + K·d^(−1/2)  (2.41)   σ0、K 为材料常数</div>
+<p>为什么?晶界结合比晶粒内部原子间结合弱得多,制备和加工中裂纹往往从晶界开始,<b>固有裂纹尺寸在很大程度上取决于晶粒尺寸</b>。如果起始裂纹受晶粒所限,其尺度与晶粒度相当 c ∝ d,代入 Griffith 式:</p>
+<div class="eq">σf = √(2Eγ/(πc)) ∝ d^(−1/2)  (2.42)</div>
+<p>晶粒越小 → 起始裂纹越小 → 强度越高。图 2.17:MgO 陶瓷抛光和机加工试样的断裂强度均随晶粒尺寸增大而下降,符合上述预测(习题 4:机加工试样强度低于抛光试样——机加工引入的表面裂纹是最危险裂纹;晶粒很小时晶界裂纹本身就很小,两类试样强度之差也随之变小)。</p>
+<div class="eq">当前 d = ${P.dg < 1 ? (P.dg * 1000).toFixed(0) + ' nm' : f1(P.dg) + ' μm'}:σ = ${P.s0} + ${P.KK}/√${f2(P.dg)} = ${s.toFixed(0)} MPa</div>
+<p>小结(整个 2.1–2.5 的设计准则):要高强度,E、γ 要大;气孔率、气孔尺寸要小;晶粒要细;还要避免夹杂和热膨胀失配;并且加工中要避免引入表面损伤。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -1.7, x1: 1.7, y0: 0, y1: 2600, xl: 'lg d / μm', yl: '断裂强度 σ / MPa' });
+    curve(g, x => P.s0 + P.KK / Math.sqrt(10 ** x), -1.7, 1.7, ax.X, ax.Y, C.accent, 2.8); const d = P.dg; dot(g, ax.X(Math.log10(d)), ax.Y(P.s0 + P.KK / Math.sqrt(d)), 6, C.gap);
+    [['纳米晶 ZrO₂ 2200', -1.6, 2200, C.c3], ['纳米晶 Si₃N₄ 1500', -1.4, 1500, C.c3]].forEach(([n, x, y, col]) => { dot(g, ax.X(x), ax.Y(y), 5, col); txt(g, n, ax.X(x) + 8, ax.Y(y), col, 11.5, 'left', 'middle', 700); }); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 7, y0: 0, y1: 2600, xl: 'd^(−1/2) / μm^(−1/2)', yl: 'σ / MPa' });
+    ln(g, ax.X(0), ax.Y(P.s0), ax.X(7), ax.Y(P.s0 + P.KK * 7), C.c2, 2.8); const x = 1 / Math.sqrt(P.dg); dot(g, ax.X(Math.min(7, x)), ax.Y(P.s0 + P.KK * Math.min(7, x)), 6, C.gap); dot(g, ax.X(0), ax.Y(P.s0), 5, C.accent); txt(g, `截距 σ0 = ${P.s0}`, ax.X(0.15), ax.Y(P.s0) - 14, C.accent, 12, 'left', 'middle', 700); txt(g, `斜率 K = ${P.KK}`, ax.X(3.5), ax.Y(P.s0 + P.KK * 3.5) + 18, C.c2, 12, 'left', 'middle', 700); }
+});
+
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { if (e.target.dataset.k) refreshLesson(); });
+window.sim = { P, STEPS, setStep, sth, selsing };
+})();
+</script>
+
+</body>
+</html>
